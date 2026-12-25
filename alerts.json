@@ -1,0 +1,38 @@
+[
+  {
+    "agent": {
+      "name": "DB-01"
+    },
+    "rule": {
+      "level": 12,
+      "description": "Unexpected role change"
+    }
+  },
+  {
+    "agent": {
+      "name": "WS-04"
+    },
+    "rule": {
+      "level": 10,
+      "description": "Repeated sign-in failures"
+    }
+  },
+  {
+    "agent": {
+      "name": "DB-01"
+    },
+    "rule": {
+      "level": 7,
+      "description": "Configuration changed"
+    }
+  },
+  {
+    "agent": {
+      "name": "WS-07"
+    },
+    "rule": {
+      "level": 3,
+      "description": "Session opened"
+    }
+  }
+]

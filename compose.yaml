@@ -1,0 +1,42 @@
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_PASSWORD: ${LAB_PASSWORD:?Set LAB_PASSWORD for this local lab}
+    volumes:
+      - records:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 3s
+      timeout: 3s
+      retries: 25
+  portal:
+    build: .
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      PGHOST: db
+      PGUSER: postgres
+      PGDATABASE: postgres
+      PGPASSWORD: ${LAB_PASSWORD}
+    ports:
+      - "127.0.0.1:3000:3000"
+  prometheus:
+    image: prom/prometheus:v3.5.0
+    volumes:
+      - ./prometheus.yml:/etc/prometheus/prometheus.yml:ro
+    ports:
+      - "127.0.0.1:9090:9090"
+  grafana:
+    image: grafana/grafana:12.1.2
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD: ${LAB_PASSWORD}
+    volumes:
+      - ./datasource.yml:/etc/grafana/provisioning/datasources/lab.yml:ro
+      - ./provider.yml:/etc/grafana/provisioning/dashboards/lab.yml:ro
+      - ./dashboard.json:/var/lib/grafana/dashboards/lab.json:ro
+    ports:
+      - "127.0.0.1:3001:3000"
+volumes:
+  records:

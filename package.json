@@ -1,0 +1,16 @@
+{
+  "name": "it-operations-lab",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test checks.test.js"
+  },
+  "dependencies": {
+    "pg": "8.13.1",
+    "react": "18.3.1",
+    "react-dom": "18.3.1",
+    "esbuild": "0.25.12"
+  }
+}
