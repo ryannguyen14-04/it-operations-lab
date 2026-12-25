@@ -1,0 +1,40 @@
+name: Operations integration
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: node --test checks.test.js
+      - name: Start disposable stack
+        run: |
+          echo "LAB_PASSWORD=$(openssl rand -hex 18)" > .env
+          docker compose up --build -d
+      - name: Verify inventory and metrics
+        run: |
+          curl -fsS --retry 25 --retry-all-errors --retry-delay 2 http://127.0.0.1:3000/api
+          node smoke.js
+          curl -fsS --retry 20 --retry-all-errors --retry-delay 2 http://127.0.0.1:3001/api/health
+          . ./.env
+          curl -fsS -u "admin:$LAB_PASSWORD" http://127.0.0.1:3001/api/dashboards/uid/operations | grep -q lab_latency_ms
+          for attempt in {1..12}; do
+            if curl -fsS -u "admin:$LAB_PASSWORD" 'http://127.0.0.1:3001/api/datasources/proxy/uid/lab/api/v1/query?query=lab_high_alerts' | grep -q '"2"'; then exit 0; fi
+            sleep 3
+          done
+          exit 1
+      - name: Capture the portal
+        run: google-chrome --headless --disable-gpu --virtual-time-budget=5000 --window-size=1300,1450 --screenshot=portal.png http://127.0.0.1:3000
+      - uses: actions/upload-artifact@v4
+        with:
+          name: portal-preview
+          path: portal.png
+      - if: failure()
+        run: docker compose logs --tail=20 portal grafana prometheus
