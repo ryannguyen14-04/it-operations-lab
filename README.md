@@ -2,6 +2,19 @@
 
 A React console for triaging simulated security alerts, tracking network health and checking equipment out to sample users. [Try the lightweight browser version](https://ryannguyen14-04.github.io/#lab) without installing anything.
 
+## Live test results
+
+[Integration run](https://github.com/ryannguyen14-04/it-operations-lab/actions/runs/51692578528) · [Workflow history](https://github.com/ryannguyen14-04/it-operations-lab/actions)
+
+Two requests attempted to check out LT-02 simultaneously. One succeeded and the other returned HTTP 409. The test returned the device, then queried Prometheus through Grafana and confirmed two events at severity 10 or higher.
+
+<details open>
+<summary>Portal screenshot from the integration run</summary>
+
+![React portal showing three alerts, simulated network performance and the equipment register](portal.png)
+
+</details>
+
 ## Architecture
 
 ```mermaid
